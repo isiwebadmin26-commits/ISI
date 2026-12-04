@@ -145,7 +145,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     try {
       // 1. Rate Limiting Check
-      const rateCheck = checkRateLimit(clientIp, 30, 60 * 1000); // 30 submissions per minute per IP
+      const rateCheck = checkRateLimit(clientIp, req.headers?.['user-agent'] || '');
       if (!rateCheck.allowed) {
         return res.status(429).json({
           success: false,
@@ -246,7 +246,15 @@ export default async function handler(req, res) {
         createdAtUtc, createdAtIst, metadataStr
       );
 
-      // 8. Forward to Supabase Database (Real-time Lead Capture in Master Leads & Specific Tables)
+      // 8 & 9. Forward to Supabase Database & Google Sheets (awaited with timeout so Vercel Serverless never drops dispatches)
+      const backgroundDispatches = [];
+      const fetchWithTimeout = (targetUrl, options, timeoutMs = 5000) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        return fetch(targetUrl, { ...options, signal: controller.signal })
+          .finally(() => clearTimeout(timer));
+      };
+
       try {
         const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || 'https://ibauhbpcmycaygybyskn.supabase.co';
         const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_tAmLXDptFV_i51JOFl9Qbw_3LnVNo-N';
@@ -258,34 +266,36 @@ export default async function handler(req, res) {
         };
 
         // 8a. Master Leads Table
-        fetch(`${supabaseUrl}/rest/v1/leads`, {
-          method: 'POST',
-          headers: supaHeaders,
-          body: JSON.stringify({
-            lead_number: leadId,
-            lead_type: leadType,
-            form_type: leadType,
-            full_name: fullName,
-            company: company || 'N/A',
-            email: email || 'N/A',
-            phone: phone || 'N/A',
-            service_interest: serviceInterest || 'Security Services',
-            preferred_time: preferredTime || null,
-            message: message || null,
-            status: 'new',
-            submission_status: 'Submitted',
-            traffic_channel: trafficChannel,
-            utm_source: utmSource || null,
-            utm_medium: utmMedium || null,
-            utm_campaign: utmCampaign || null,
-            utm_content: utmContent || null,
-            utm_term: utmTerm || null,
-            ip_address: clientIp || null,
-            location: location || null,
-            metadata: JSON.parse(metadataStr || '{}'),
-            created_at_ist: createdAtIst
-          })
-        }).catch(err => console.debug('[Supabase Master Lead Notice]', err.message));
+        backgroundDispatches.push(
+          fetchWithTimeout(`${supabaseUrl}/rest/v1/leads`, {
+            method: 'POST',
+            headers: supaHeaders,
+            body: JSON.stringify({
+              lead_number: leadId,
+              lead_type: leadType,
+              form_type: leadType,
+              full_name: fullName,
+              company: company || 'N/A',
+              email: email || 'N/A',
+              phone: phone || 'N/A',
+              service_interest: serviceInterest || 'Security Services',
+              preferred_time: preferredTime || null,
+              message: message || null,
+              status: 'new',
+              submission_status: 'Submitted',
+              traffic_channel: trafficChannel,
+              utm_source: utmSource || null,
+              utm_medium: utmMedium || null,
+              utm_campaign: utmCampaign || null,
+              utm_content: utmContent || null,
+              utm_term: utmTerm || null,
+              ip_address: clientIp || null,
+              location: location || null,
+              metadata: JSON.parse(metadataStr || '{}'),
+              created_at_ist: createdAtIst
+            })
+          }).catch(err => console.debug('[Supabase Master Lead Notice]', err.message))
+        );
 
         // 8b. Dedicated Table based on form/lead type
         let targetTable = 'global_lead_form';
@@ -410,17 +420,19 @@ export default async function handler(req, res) {
           };
         }
 
-        fetch(`${supabaseUrl}/rest/v1/${targetTable}`, {
-          method: 'POST',
-          headers: supaHeaders,
-          body: JSON.stringify(specificRecord)
-        }).catch(err => console.debug(`[Supabase ${targetTable} Sync Notice]`, err.message));
+        backgroundDispatches.push(
+          fetchWithTimeout(`${supabaseUrl}/rest/v1/${targetTable}`, {
+            method: 'POST',
+            headers: supaHeaders,
+            body: JSON.stringify(specificRecord)
+          }).catch(err => console.debug(`[Supabase ${targetTable} Sync Notice]`, err.message))
+        );
 
       } catch (supaErr) {
         console.debug('[Supabase Exception]', supaErr.message);
       }
 
-      // 9. Background Forwarding to Google Sheets & Notification Email (Async)
+      // 9. Forwarding to Google Sheets & Notification Email
       try {
         const isAdCampaignLead =
           leadType.includes('google') ||
@@ -454,23 +466,31 @@ export default async function handler(req, res) {
 
         const sheetsUrl = process.env.VITE_GOOGLE_SHEETS_WEB_APP_URL || process.env.GOOGLE_SHEETS_WEB_APP_URL;
         if (sheetsUrl && sheetsUrl.startsWith('http')) {
-          fetch(sheetsUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: sheetsPayload
-          }).catch(err => console.debug('[Sheets Sync Note]', err.message));
+          backgroundDispatches.push(
+            fetchWithTimeout(sheetsUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: sheetsPayload
+            }).catch(err => console.debug('[Sheets Sync Note]', err.message))
+          );
         }
 
         const adSheetsUrl = process.env.VITE_AD_CAMPAIGN_WEB_APP_URL || process.env.AD_CAMPAIGN_WEB_APP_URL;
         if (isAdCampaignLead && adSheetsUrl && adSheetsUrl.startsWith('http') && adSheetsUrl !== sheetsUrl) {
-          fetch(adSheetsUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: sheetsPayload
-          }).catch(err => console.debug('[Ad Campaign Sheets Sync Note]', err.message));
+          backgroundDispatches.push(
+            fetchWithTimeout(adSheetsUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: sheetsPayload
+            }).catch(err => console.debug('[Ad Campaign Sheets Sync Note]', err.message))
+          );
         }
       } catch (e) {
         // Continue even if sheet sync is unavailable
+      }
+
+      if (backgroundDispatches.length > 0) {
+        await Promise.allSettled(backgroundDispatches);
       }
 
       return res.status(200).json({

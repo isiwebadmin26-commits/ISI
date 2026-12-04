@@ -47,7 +47,7 @@ const academyList = [
 ];
 
 // New industry verticals list for the dropdown
-const verticalsList = [
+const verticalsList: { name: string; id: string; href?: string; desc: string; icon: any }[] = [
   { name: "School & Education", id: "education", desc: "Campus security & safety", icon: GraduationCap },
   { name: "Banking & Finance", id: "bfsi", desc: "Asset & branch protection", icon: Banknote },
   { name: "Manufacturing", id: "manufacturing", desc: "Industrial facility security", icon: Cog },
@@ -56,7 +56,7 @@ const verticalsList = [
   { name: "GCC / IT Parks", id: "gcc-it-parks", desc: "Tech park access control", icon: Laptop },
   { name: "Aerospace", id: "aerospace", desc: "High-security facility ops", icon: Plane },
   { name: "Smart Cities", id: "smart-cities", desc: "Urban surveillance", icon: Activity },
-  { name: "Event Management", id: "event-management", desc: "Crowd control & safety", icon: Users },
+  { name: "Event Management", id: "event-management", href: "/eventmanagement", desc: "Crowd control & safety", icon: Users },
   { name: "Retail", id: "retail", desc: "Loss prevention", icon: Building2 },
   { name: "Gems & Jewellery", id: "gems-jewellery", desc: "Enterprise-grade protection", icon: Coins },
 ];
@@ -147,12 +147,12 @@ const NavDropdown = ({ label, href, items, onItemClick, onMainClick }: NavDropdo
       </a>
 
       {/* Mega Menu Container */}
-      <div 
+      <div
         className={`absolute top-full -translate-x-1/3 pt-2 transition-all duration-300 ease-out z-50 ${isOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-2'}`}
         style={{ width: isMultiColumn ? '750px' : '280px' }}
       >
         <div className="bg-card border border-border/50 shadow-2xl rounded-2xl overflow-hidden flex">
-          
+
           {hasCategories ? (
             <div className="flex flex-1">
               {/* Left Sidebar (Categories) */}
@@ -167,11 +167,10 @@ const NavDropdown = ({ label, href, items, onItemClick, onMainClick }: NavDropdo
                   <button
                     key={category}
                     onMouseEnter={() => setActiveCategory(category)}
-                    className={`flex items-center justify-between text-left px-4 py-3 rounded-xl transition-all duration-200 ${
-                      activeCategory === category 
-                        ? 'bg-card shadow-sm font-semibold text-primary' 
+                    className={`flex items-center justify-between text-left px-4 py-3 rounded-xl transition-all duration-200 ${activeCategory === category
+                        ? 'bg-card shadow-sm font-semibold text-primary'
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-                    }`}
+                      }`}
                   >
                     <span className="text-sm">{category}</span>
                     <ArrowRight className={`w-3.5 h-3.5 transition-opacity ${activeCategory === category ? 'opacity-100' : 'opacity-0'}`} />
@@ -192,27 +191,27 @@ const NavDropdown = ({ label, href, items, onItemClick, onMainClick }: NavDropdo
                         className="group flex items-center justify-between p-3 rounded-xl hover:bg-muted/50 transition-colors"
                       >
                         <div className="flex items-center gap-3">
-                           {item.icon && (
+                          {item.icon && (
                             <div className="text-primary/70 group-hover:text-primary transition-colors">
                               <item.icon className="w-4 h-4" />
                             </div>
-                           )}
-                           <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{item.name}</span>
+                          )}
+                          <span className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">{item.name}</span>
                         </div>
                         <ArrowRight className="w-3.5 h-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-300" />
                       </a>
                     ))
                   }
                 </div>
-                
+
                 {/* Bottom CTA within items area */}
                 <div className="mt-6 p-4 bg-muted/30 rounded-xl flex items-center justify-between border border-border/50">
                   <span className="text-sm text-muted-foreground">
                     {label === "ISI Academy" ? "Need guidance on courses & 3-month residencies?" : "Need help choosing the right services?"}
                   </span>
-                  <Button 
-                    size="sm" 
-                    onClick={() => onItemClick(label === "ISI Academy" ? '/academy#admissions' : '/contact')} 
+                  <Button
+                    size="sm"
+                    onClick={() => onItemClick(label === "ISI Academy" ? '/academy#admissions' : '/contact')}
                     className="h-8 text-xs px-4"
                   >
                     {label === "ISI Academy" ? "Talk to Advisor" : "Contact Us"}
@@ -363,7 +362,7 @@ export const Header = () => {
                     key={item.name}
                     label={item.name}
                     href={item.href}
-                    items={verticalsList.map(v => ({ name: v.name, href: `/verticals#${v.id}`, desc: v.desc, icon: v.icon }))}
+                    items={verticalsList.map(v => ({ name: v.name, href: v.href || `/verticals#${v.id}`, desc: v.desc, icon: v.icon }))}
                     onItemClick={handleDropdownItemClick}
                     onMainClick={handleNavClick}
                   />
@@ -420,8 +419,8 @@ export const Header = () => {
           </div>
 
           <div className="hidden xl:flex items-center gap-1.5 xl:gap-2 2xl:gap-3 shrink-0">
-            <Button 
-              size="sm" 
+            <Button
+              size="sm"
               onClick={() => window.dispatchEvent(new CustomEvent('open-lead-form'))}
               className="gap-1.5 xl:gap-2 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl shadow-primary/20 whitespace-nowrap text-sm xl:text-sm 2xl:text-base px-5 xl:px-5 2xl:px-6 py-4 rounded-full font-bold cursor-pointer"
             >
@@ -512,7 +511,7 @@ export const Header = () => {
                   {item.name === "Verticals" && (
                     <div className="pl-4 sm:pl-6 bg-muted/20 border-l-2 border-primary/20 my-1 grid grid-cols-2 gap-0.5 sm:gap-1 max-h-60 overflow-y-auto">
                       {verticalsList.map(v => (
-                        <a key={v.name} href={`/verticals#${v.id}`} onClick={(e) => { e.preventDefault(); handleDropdownItemClick(`/verticals#${v.id}`); }} className="block py-1.5 sm:py-2 px-3 sm:px-4 text-xs text-muted-foreground hover:text-primary transition-colors">
+                        <a key={v.name} href={v.href || `/verticals#${v.id}`} onClick={(e) => { e.preventDefault(); handleDropdownItemClick(v.href || `/verticals#${v.id}`); }} className="block py-1.5 sm:py-2 px-3 sm:px-4 text-xs text-muted-foreground hover:text-primary transition-colors">
                           {v.name}
                         </a>
                       ))}
@@ -521,8 +520,8 @@ export const Header = () => {
                 </div>
               ))}
               <div className="flex flex-col sm:flex-row gap-2 mt-3 sm:mt-4 px-3 sm:px-4 pb-3 sm:pb-4">
-                <Button 
-                  size="sm" 
+                <Button
+                  size="sm"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     window.dispatchEvent(new CustomEvent('open-lead-form'));

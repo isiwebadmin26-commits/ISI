@@ -1,17 +1,17 @@
 import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
 import fs from 'fs';
+import os from 'os';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ensure data folder exists
-const DATA_DIR = path.resolve(__dirname, '../data');
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-}
+// Use writable /tmp on serverless platforms (Vercel /var/task is read-only)
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'isi_analytics_data')
+  : path.resolve(__dirname, '../data');
 
 const DB_PATH = path.join(DATA_DIR, 'isi_analytics.db');
 
@@ -21,6 +21,9 @@ export function getDatabase() {
   if (dbInstance) return dbInstance;
 
   try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
     dbInstance = new DatabaseSync(DB_PATH);
     // Enable WAL mode for high concurrency
     dbInstance.exec('PRAGMA journal_mode = WAL;');

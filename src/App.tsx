@@ -112,6 +112,7 @@ const ModernLivingLanding = lazyWithRetry(() => import("./pages/ModernLivingLand
 
 
 import { BackToTop } from "./components/BackToTop";
+import { FloatingLeadForm } from "./components/FloatingLeadForm";
 const ServiceCategoryPage = lazyWithRetry(() => import("./pages/ServiceCategoryPage"), "ServiceCategoryPage");
 const SalesInquiryPage = lazyWithRetry(() => import("./pages/SalesInquiryPage"), "SalesInquiryPage");
 const ThankYouPage = lazyWithRetry(() => import("./pages/ThankYouPage"), "ThankYouPage");
@@ -130,7 +131,27 @@ const GeneralFormPage = lazyWithRetry(() => import("./pages/marketing/GeneralFor
 const WhatsAppPage = lazyWithRetry(() => import("./pages/marketing/WhatsAppPage"), "WhatsAppPage");
 const LinkedInCampaignPage = lazyWithRetry(() => import("./pages/marketing/LinkedInCampaignPage"), "LinkedInCampaignPage");
 
+// Dedicated Service Landing Pages (Phases 1, 2 & 3)
+const FacilityManagementLP = lazyWithRetry(() => import("./pages/lp/FacilityManagementLP"), "FacilityManagementLP");
+const CctvVideoAnalyticsLP = lazyWithRetry(() => import("./pages/lp/CctvVideoAnalyticsLP"), "CctvVideoAnalyticsLP");
+const CorporateIndustrialSecurityLP = lazyWithRetry(() => import("./pages/lp/CorporateIndustrialSecurityLP"), "CorporateIndustrialSecurityLP");
+const ElectronicSecurityAccessControlLP = lazyWithRetry(() => import("./pages/lp/ElectronicSecurityAccessControlLP"), "ElectronicSecurityAccessControlLP");
+const FireSafetyEmergencyResponseLP = lazyWithRetry(() => import("./pages/lp/FireSafetyEmergencyResponseLP"), "FireSafetyEmergencyResponseLP");
+const ManpowerGuardingSecurityLP = lazyWithRetry(() => import("./pages/lp/ManpowerGuardingSecurityLP"), "ManpowerGuardingSecurityLP");
+const BackgroundVerificationLP = lazyWithRetry(() => import("./pages/lp/BackgroundVerificationLP"), "BackgroundVerificationLP");
+const SecurityTrainingAcademyLP = lazyWithRetry(() => import("./pages/lp/SecurityTrainingAcademyLP"), "SecurityTrainingAcademyLP");
+
 const appRoutes = [
+  // Dedicated Service Landing Pages (Standalone Routes)
+  { path: "/facility-management", element: <FacilityManagementLP /> },
+  { path: "/cctv-video-analytics", element: <CctvVideoAnalyticsLP /> },
+  { path: "/corporate-industrial-security", element: <CorporateIndustrialSecurityLP /> },
+  { path: "/electronic-security-access-control", element: <ElectronicSecurityAccessControlLP /> },
+  { path: "/fire-safety-emergency-response", element: <FireSafetyEmergencyResponseLP /> },
+  { path: "/manpower-guarding-security", element: <ManpowerGuardingSecurityLP /> },
+  { path: "/background-verification-investigation", element: <BackgroundVerificationLP /> },
+  { path: "/security-training-academy", element: <SecurityTrainingAcademyLP /> },
+
   // Dedicated Public Marketing Campaign URLs
   { path: "/chat", element: <ChatbotPage /> },
   { path: "/booking", element: <BookingPage /> },
@@ -149,10 +170,8 @@ const appRoutes = [
   { path: "/academy", element: <AcademyPage /> },
   { path: "/calendar", element: <CalendarBookingPage /> },
   { path: "/calender", element: <Navigate to="/calendar" replace /> },
-  { path: "/book", element: <CalendarBookingPage /> },
   { path: "/book-session", element: <CalendarBookingPage /> },
   { path: "/schedule", element: <CalendarBookingPage /> },
-  { path: "/booking", element: <CalendarBookingPage /> },
   { path: "/calendar-booking", element: <Navigate to="/calendar" replace /> },
   { path: "/calender-booking", element: <Navigate to="/calendar" replace /> },
   { path: "/calendarbooking", element: <Navigate to="/calendar" replace /> },
@@ -189,6 +208,7 @@ const appRoutes = [
   { path: "/cashlogistics", element: <CashLogisticsPage /> },
   { path: "/securevaluelogistics", element: <SecureValueLogisticsPage /> },
   { path: "/commandcenter", element: <CommandCenterPage /> },
+  { path: "/command-center", element: <Navigate to="/commandcenter" replace /> },
   { path: "/smartcity", element: <SmartCityPage /> },
   { path: "/masstransportation", element: <MassTransportationPage /> },
   { path: "/traveltourism", element: <TravelTourismPage /> },
@@ -211,23 +231,32 @@ const appRoutes = [
   { path: "/mobile-security-services-chennai-crime-prevention", element: <Navigate to="/services/security" replace /> },
   // Legacy spam route permanently removed (HTTP 410 Gone)
   { path: "/404", element: <NotFound /> },
+  { path: "/services/manned-guarding", element: <Navigate to="/services/security-services/manned-guarding" replace /> },
+  { path: "/services/electronic-security", element: <Navigate to="/services/security-services/electronic-security" replace /> },
   { path: "/services/:type/:categoryId", element: <ServiceCategoryPage /> }
 ];
 
 const AppRouter = () => {
   const location = useLocation();
-  const isIntegratedServices = location.pathname.startsWith('/lp/facility-management') || 
-                               location.pathname.startsWith('/integratedservices') || 
-                               location.pathname.startsWith('/integrated-services') ||
-                               location.pathname.startsWith('/salesinquiry') ||
-                               location.pathname.startsWith('/chat') ||
-                               location.pathname.startsWith('/booking') ||
-                               location.pathname.startsWith('/book') ||
-                               location.pathname.startsWith('/session') ||
-                               location.pathname.startsWith('/forms') ||
-                               location.pathname.startsWith('/whatsapp') ||
-                               location.pathname.startsWith('/linkedin');
+  const isIntegratedServices = location.pathname.startsWith('/lp/facility-management') ||
+    location.pathname.startsWith('/integratedservices') ||
+    location.pathname.startsWith('/integrated-services') ||
+    location.pathname.startsWith('/salesinquiry') ||
+    location.pathname.startsWith('/chat') ||
+    location.pathname.startsWith('/booking') ||
+    location.pathname.startsWith('/book') ||
+    location.pathname.startsWith('/session') ||
+    location.pathname.startsWith('/forms') ||
+    location.pathname.startsWith('/whatsapp') ||
+    location.pathname.startsWith('/linkedin');
   const [showWidgets, setShowWidgets] = useState(false);
+  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+
+  useEffect(() => {
+    const handleOpenLeadForm = () => setIsLeadModalOpen(true);
+    window.addEventListener('open-lead-form', handleOpenLeadForm);
+    return () => window.removeEventListener('open-lead-form', handleOpenLeadForm);
+  }, []);
 
   useEffect(() => {
     let fired = false;
@@ -238,7 +267,7 @@ const AppRouter = () => {
         cleanup();
       }
     };
-    
+
     const cleanup = () => {
       window.removeEventListener('mousemove', loadWidgets);
       window.removeEventListener('touchstart', loadWidgets);
@@ -278,6 +307,10 @@ const AppRouter = () => {
     <ErrorBoundary>
       <ScrollToTop />
       <BackToTop />
+      <FloatingLeadForm
+        isOpen={isLeadModalOpen}
+        onClose={() => setIsLeadModalOpen(false)}
+      />
       {showWidgets && !isIntegratedServices && !isChatSubdomain && (
         isAcademy ? (
           <ISIAcademyChatbot />
@@ -286,14 +319,14 @@ const AppRouter = () => {
         )
       )}
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center p-8"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div></div>}>
-      <Routes>
-        <Route path="/" element={getSubdomainRootElement()} />
-        {appRoutes.map((route, idx) => (
-          <Route key={`route-${idx}`} path={route.path} element={route.element} />
-        ))}
-        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+        <Routes>
+          <Route path="/" element={getSubdomainRootElement()} />
+          {appRoutes.map((route, idx) => (
+            <Route key={`route-${idx}`} path={route.path} element={route.element} />
+          ))}
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </Suspense>
     </ErrorBoundary>
   );

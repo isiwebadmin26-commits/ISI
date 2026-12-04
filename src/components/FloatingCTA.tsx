@@ -1,17 +1,9 @@
-import { useState, useEffect } from "react";
 import { MessageCircle, PhoneCall, Mail, Zap, ShieldAlert, Sparkles, ArrowRight, MessageSquare } from "lucide-react";
 import { useLocation } from "react-router-dom";
-import { FloatingLeadForm } from "@/components/FloatingLeadForm";
 
 export const FloatingCTA = () => {
   const location = useLocation();
-  const [isFormOpen, setIsFormOpen] = useState(false);
-
-  useEffect(() => {
-    const handleOpenForm = () => setIsFormOpen(true);
-    window.addEventListener("open-lead-form", handleOpenForm);
-    return () => window.removeEventListener("open-lead-form", handleOpenForm);
-  }, []);
+  const openLeadForm = () => window.dispatchEvent(new CustomEvent("open-lead-form"));
 
   const pathname = location.pathname.toLowerCase();
 
@@ -62,7 +54,7 @@ export const FloatingCTA = () => {
         {/* Floating Option 2: Quick Contact Form (Opens Instant Quote / Quick Callback Modal) */}
         <button
           type="button"
-          onClick={() => setIsFormOpen(true)}
+          onClick={openLeadForm}
           className="group relative flex items-center gap-2 px-5 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-full shadow-lg shadow-primary/30 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 transition-all duration-300 border border-white/20 active:scale-95 cursor-pointer"
           title="Open Quick Contact Form"
         >
@@ -103,7 +95,7 @@ export const FloatingCTA = () => {
           {/* Quick Contact Form (Opens Modal) */}
           <button 
             type="button"
-            onClick={() => setIsFormOpen(true)}
+            onClick={openLeadForm}
             className="flex-1 flex flex-col items-center justify-center gap-1 h-full bg-primary hover:bg-primary/90 text-primary-foreground transition-colors cursor-pointer"
             title="Open Quick Contact Form"
           >
@@ -115,12 +107,6 @@ export const FloatingCTA = () => {
           </button>
         </div>
       </aside>
-
-      {/* Global Quick Contact Form Modal */}
-      <FloatingLeadForm 
-        isOpen={isFormOpen} 
-        onClose={() => setIsFormOpen(false)} 
-      />
     </>
   );
 };

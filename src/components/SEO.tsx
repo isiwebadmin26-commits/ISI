@@ -13,7 +13,7 @@ interface SEOProps {
 }
 
 const BASE_URL = "https://www.isisecurity.in";
-const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
+const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.jpg`;
 
 const BREADCRUMB_LABELS: Record<string, string> = {
     about: "About Us",
@@ -31,6 +31,13 @@ const BREADCRUMB_LABELS: Record<string, string> = {
     services: "Services",
     "security-services": "Security Services",
     "facility-management": "Facility Management",
+    "cctv-video-analytics": "CCTV & Digital Security Video Analytics",
+    "corporate-industrial-security": "Corporate & Industrial Security Services",
+    "electronic-security-access-control": "Electronic Security & Access Control Systems",
+    "fire-safety-emergency-response": "Fire Safety & Emergency Response Services",
+    "manpower-guarding-security": "Manpower, Guarding & Security Personnel",
+    "background-verification-investigation": "Background Verification & Investigation Services",
+    "security-training-academy": "Security Training & Skill Development Academy",
     "integrated-facility-management": "Integrated Facility Management",
     "tech-driven-security": "Technology-Driven Security",
     "remote-monitoring": "Remote Monitoring & Surveillance",
@@ -96,9 +103,9 @@ function buildBreadcrumbSchema(canonicalUrl: string, pageTitle: string) {
             (isLast && cleanTitle
                 ? cleanTitle
                 : segment
-                      .split("-")
-                      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-                      .join(" "));
+                    .split("-")
+                    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                    .join(" "));
 
         itemListElement.push({
             "@type": "ListItem",

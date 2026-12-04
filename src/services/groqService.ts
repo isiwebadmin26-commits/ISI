@@ -73,10 +73,6 @@ export async function callGroqChat(
 ): Promise<GroqResponseResult | null> {
   const apiKey = customApiKey || getActiveGroqApiKey();
 
-  if (!apiKey) {
-    return null; // Signals fallback to domain knowledge engine
-  }
-
   // Build message history
   const messages: GroqMessage[] = [
     { role: 'system', content: ARYA_SYSTEM_PROMPT }
@@ -101,6 +97,36 @@ export async function callGroqChat(
 
   // Attempt primary 120B model first, with fallbacks to 20B and Qwen
   const modelsToTry = [DEFAULT_MODEL, FALLBACK_MODEL, 'qwen/qwen3.8-27b'];
+
+  // If no client-side key is configured, attempt server-side /api/chat proxy first
+  if (!apiKey) {
+    for (const model of modelsToTry) {
+      try {
+        const proxyRes = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages, temperature: 0.6, max_tokens: 1024 })
+        });
+        if (!proxyRes.ok) continue;
+        const data = await proxyRes.json();
+        const aiText = data?.choices?.[0]?.message?.content?.trim();
+        if (aiText) {
+          return {
+            text: aiText,
+            modelUsed: model,
+            actions: [
+              { label: '📅 Book 1-on-1 Consultation', action: '/booking', type: 'link' },
+              { label: '💬 Chat on WhatsApp (+91 77088 87878)', action: 'https://wa.me/917708887878', type: 'link' },
+              { label: '⚡ Request Instant Quote', action: '/contact', type: 'link' }
+            ]
+          };
+        }
+      } catch {
+        // Fall through to domain knowledge engine
+      }
+    }
+    return null;
+  }
 
   for (const model of modelsToTry) {
     try {

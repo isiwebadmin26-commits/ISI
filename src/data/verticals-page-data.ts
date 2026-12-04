@@ -430,7 +430,7 @@ export const vertical5_Healthcare: VerticalSection = {
     cta: {
         text: "Ensure patient safety with intelligent healthcare security",
         buttonText: "Protect Your Healthcare Facility",
-        link: "/verticals/healthcare"
+        link: "/contact"
     }
 };
 
@@ -586,7 +586,7 @@ export const vertical7_GCC: VerticalSection = {
     cta: {
         text: "Optimize your corporate security with tech-integrated solutions",
         buttonText: "Secure Your Tech Campus",
-        link: "/verticals/gcc-it-parks"
+        link: "/gccitparks"
     }
 };
 
@@ -664,7 +664,7 @@ export const vertical8_Aerospace: VerticalSection = {
     cta: {
         text: "Deploy precision aviation security for your infrastructure",
         buttonText: "Secure Your Aviation Asset",
-        link: "/verticals/aerospace"
+        link: "/contact"
     }
 };
 
@@ -820,7 +820,7 @@ export const vertical10_SmartCities: VerticalSection = {
     cta: {
         text: "Build a safer future with smart city security solutions",
         buttonText: "Partner for Smart Cities",
-        link: "/verticals/smart-cities"
+        link: "/smartcity"
     }
 };
 
@@ -898,7 +898,7 @@ export const vertical11_MassTransportation: VerticalSection = {
     cta: {
         text: "Ensure commuter safety with advanced transit security",
         buttonText: "Secure Transit Infrastructure",
-        link: "/verticals/mass-transportation"
+        link: "/masstransportation"
     }
 };
 
@@ -976,7 +976,7 @@ export const vertical12_Retail: VerticalSection = {
     cta: {
         text: "Protect your retail assets and enhance visitor experience",
         buttonText: "Secure Your Retail Space",
-        link: "/verticals/retail"
+        link: "/contact"
     }
 };
 
@@ -1054,7 +1054,7 @@ export const vertical13_TravelTourism: VerticalSection = {
     cta: {
         text: "Create a safe and memorable experience for your visitors",
         buttonText: "Secure Your Tourism Site",
-        link: "/verticals/travel-tourism"
+        link: "/traveltourism"
     }
 };
 
@@ -1132,7 +1132,7 @@ export const vertical14_CashLogistics: VerticalSection = {
     cta: {
         text: "Secure your financial assets with industry-leading logistics",
         buttonText: "Partner for Cash Logistics",
-        link: "/verticals/cash-logistics"
+        link: "/cashlogistics"
     }
 };
 

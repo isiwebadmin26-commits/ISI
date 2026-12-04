@@ -168,9 +168,30 @@ export const IntelligenceDashboard: React.FC = () => {
     }
   };
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
     if (!authToken) return;
-    window.open('/api/analytics/export', '_blank');
+    try {
+      const res = await fetch('/api/analytics/export', {
+        headers: { Authorization: `Bearer ${authToken}` }
+      });
+      if (res.status === 401) {
+        handleLogout();
+        setError('Session expired. Please log in again.');
+        return;
+      }
+      if (!res.ok) throw new Error('Failed to export report');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `isi_intelligence_report_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setError(err.message || 'Failed to export CSV report');
+    }
   };
 
   // If not authenticated, render secure enterprise login view

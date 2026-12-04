@@ -8,9 +8,37 @@ import {
 import { seedBaselineDataIfEmpty } from './seedAnalyticsData.js';
 import crypto from 'crypto';
 
-// Active Session Tokens Store (In-memory token cache with TTL)
+// Active Session Tokens Store (In-memory cache + stateless HMAC verification for serverless cold starts)
 const ACTIVE_TOKENS = new Map();
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+const TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || process.env.ADMIN_PASSWORD || 'isisecurity@2026';
+
+function signSessionToken(user) {
+  const payload = Buffer.from(JSON.stringify({
+    id: user.id,
+    username: user.username,
+    role: user.role,
+    exp: Date.now() + TOKEN_TTL_MS
+  })).toString('base64url');
+  const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySignedToken(token) {
+  if (!token || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  if (!payload || !sig) return null;
+  const expectedSig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
+  if (sig.length !== expectedSig.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!parsed || !parsed.exp || Date.now() > parsed.exp) return null;
+    return { id: parsed.id, username: parsed.username, role: parsed.role };
+  } catch {
+    return null;
+  }
+}
 
 // Failed login attempts tracker for brute-force prevention
 const FAILED_LOGINS = new Map();
@@ -30,18 +58,28 @@ try {
 function authenticateAdmin(req) {
   const headers = req.headers || {};
   const authHeader = headers.authorization || headers.Authorization || '';
-  if (!authHeader.startsWith('Bearer ')) return null;
+  let token = '';
+  if (authHeader.startsWith('Bearer ')) {
+    token = authHeader.substring(7).trim();
+  } else if (req.url) {
+    try {
+      const sp = new URL(req.url, 'http://localhost').searchParams;
+      token = (sp.get('token') || '').trim();
+    } catch { /* ignore */ }
+  }
+  if (!token) return null;
 
-  const token = authHeader.substring(7).trim();
   const session = ACTIVE_TOKENS.get(token);
-
-  if (!session) return null;
-  if (Date.now() - session.createdAt > TOKEN_TTL_MS) {
-    ACTIVE_TOKENS.delete(token);
-    return null;
+  if (session) {
+    if (Date.now() - session.createdAt > TOKEN_TTL_MS) {
+      ACTIVE_TOKENS.delete(token);
+      return null;
+    }
+    return session.user;
   }
 
-  return session.user;
+  // Stateless fallback across Vercel serverless invocations
+  return verifySignedToken(token);
 }
 
 /**
@@ -77,12 +115,31 @@ export default async function handler(req, res) {
   }
 
   const url = req.url || '';
-  const pathname = url.split('?')[0];
+  let pathname = url.split('?')[0];
+  try {
+    const parsedUrl = new URL(url, 'http://localhost');
+    const rewrittenSubpath = parsedUrl.searchParams.get('__path') || req.query?.__path;
+    if (rewrittenSubpath) {
+      const cleanSub = Array.isArray(rewrittenSubpath) ? rewrittenSubpath.join('/') : String(rewrittenSubpath);
+      pathname = `/api/analytics/${cleanSub.replace(/^\/+/, '')}`;
+    }
+  } catch { /* keep pathname */ }
+
+  const isRootAnalytics =
+    pathname === '/api/analytics' ||
+    pathname === '/api/analytics/' ||
+    pathname === '/api/analytics.js' ||
+    pathname === '/';
 
   try {
-    // 1. Post Analytics Events (Public tracking endpoint)
-    if (pathname.endsWith('/events') && req.method === 'POST') {
+    // 1. Post Analytics Events (Public tracking endpoint — accepts both /api/analytics and /api/analytics/events)
+    if ((pathname.endsWith('/events') || isRootAnalytics) && req.method === 'POST') {
       return await handleRecordEvents(req, res);
+    }
+
+    // 1b. Health / Status check on GET /api/analytics
+    if (isRootAnalytics && req.method === 'GET') {
+      return res.status(200).json({ success: true, status: 'OK', service: 'ISI Analytics API' });
     }
 
     // 2. Admin Auth: Login
@@ -343,8 +400,8 @@ async function handleAdminLogin(req, res) {
   // Clear fail counter on success
   FAILED_LOGINS.delete(ip);
 
-  // Generate secure session token
-  const token = crypto.randomBytes(32).toString('hex');
+  // Generate signed session token (works both in-memory and across Vercel serverless instances)
+  const token = signSessionToken(user);
   ACTIVE_TOKENS.set(token, {
     user: { id: user.id, username: user.username, role: user.role },
     createdAt: Date.now()

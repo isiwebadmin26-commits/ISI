@@ -27,17 +27,7 @@
       "permanent": false
     },
     {
-      "source": "/book",
-      "destination": "/calendar",
-      "permanent": false
-    },
-    {
       "source": "/schedule",
-      "destination": "/calendar",
-      "permanent": false
-    },
-    {
-      "source": "/booking",
       "destination": "/calendar",
       "permanent": false
     },
@@ -111,6 +101,22 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/analytics/:path*",
+      "destination": "/api/analytics.js?__path=:path*"
+    },
+    {
+      "source": "/api/analytics",
+      "destination": "/api/analytics.js"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "/api/chat.js"
+    },
+    {
+      "source": "/api/landing-lead",
+      "destination": "/api/landing-lead.js"
+    },
     {
       "source": "/api/leads",
       "destination": "/api/leads.js"

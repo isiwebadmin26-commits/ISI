@@ -69,7 +69,15 @@ export function getRouteMetadata(routePath) {
     routePath === '/linkedin' ||
     routePath === '/courses' ||
     routePath === '/services/security' ||
-    routePath === '/services/integrated-facility-management'
+    routePath === '/services/integrated-facility-management' ||
+    routePath === '/facility-management' ||
+    routePath === '/cctv-video-analytics' ||
+    routePath === '/corporate-industrial-security' ||
+    routePath === '/electronic-security-access-control' ||
+    routePath === '/fire-safety-emergency-response' ||
+    routePath === '/manpower-guarding-security' ||
+    routePath === '/background-verification-investigation' ||
+    routePath === '/security-training-academy'
   ) {
     return { priority: '0.9', changefreq: 'weekly' };
   }

@@ -23,6 +23,7 @@ const services = [
     description: "Trained personnel with digital attendance, GPS patrol tracking, and 24/7 multi-site management.",
     color: "from-blue-500/20 to-blue-600/5",
     image: img1,
+    href: "/manpower-guarding-security",
   },
   {
     icon: Camera,
@@ -30,6 +31,7 @@ const services = [
     description: "IP CCTV, access control, intrusion detection, fire systems with AI-powered video analytics.",
     color: "from-violet-500/20 to-violet-600/5",
     image: img2,
+    href: "/cctv-video-analytics",
   },
   {
     icon: MapPin,
@@ -37,6 +39,7 @@ const services = [
     description: "24/7 Security Operations Centre with cloud-based VMS and real-time incident response.",
     color: "from-emerald-500/20 to-emerald-600/5",
     image: img3,
+    href: "/cctv-video-analytics",
   },
   {
     icon: Truck,
@@ -44,6 +47,7 @@ const services = [
     description: "ATM replenishment, cash-in-transit with GPS tracking and tamper-proof monitoring.",
     color: "from-amber-500/20 to-amber-600/5",
     image: img4,
+    href: "/services",
   },
   {
     icon: Search,
@@ -51,6 +55,7 @@ const services = [
     description: "Security audits, threat modeling, red-teaming for BFSI, Pharma, and critical infrastructure.",
     color: "from-rose-500/20 to-rose-600/5",
     image: img5,
+    href: "/corporate-industrial-security",
   },
   {
     icon: Users,
@@ -58,6 +63,7 @@ const services = [
     description: "AI-driven identity checks, continuous screening with HRIS API integration.",
     color: "from-cyan-500/20 to-cyan-600/5",
     image: img6,
+    href: "/background-verification-investigation",
   },
   {
     icon: Building,
@@ -65,6 +71,7 @@ const services = [
     description: "Smart township management with visitor systems, ANPR, and community safety apps.",
     color: "from-indigo-500/20 to-indigo-600/5",
     image: img7,
+    href: "/services",
   },
   {
     icon: FileCheck,
@@ -72,6 +79,7 @@ const services = [
     description: "RBI audit readiness, regulatory compliance, and certified security protocols.",
     color: "from-teal-500/20 to-teal-600/5",
     image: img8,
+    href: "/services",
   },
   {
     icon: Building,
@@ -79,6 +87,7 @@ const services = [
     description: "End-to-end enterprise security integration including multi-site CCTV, access control, command centres, IoT security, and unified SOC operations.",
     color: "from-orange-500/20 to-red-500/10",
     image: img9,
+    href: "/electronic-security-access-control",
   },
   {
     icon: Cpu,
@@ -86,6 +95,7 @@ const services = [
     description: "Next-gen security architecture integrating AI sensors, IoT devices, and automated response protocols.",
     color: "from-purple-500/20 to-purple-600/5",
     image: img10,
+    href: "/electronic-security-access-control",
   },
   {
     icon: LineChart,
@@ -93,6 +103,7 @@ const services = [
     description: "Data-driven threat analysis, security audits, and strategic consulting for resilient risk management.",
     color: "from-rose-500/20 to-pink-600/5",
     image: img11,
+    href: "/services",
   },
   {
     icon: Plane,
@@ -100,6 +111,7 @@ const services = [
     description: "Advanced aerial monitoring with thermal imaging, AI threat detection, and autonomous perimeter security for large-scale facilities.",
     color: "from-sky-500/20 to-blue-600/5",
     image: img12,
+    href: "/services",
   },
 ];
 
@@ -191,7 +203,7 @@ export const Services = ({ hideConsultation }: ServicesProps = {}) => {
                     >
                       Get Quote
                     </button>
-                    <Link to="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-primary z-20 relative">
+                    <Link to={service.href || "/services"} className="inline-flex items-center gap-2 text-sm font-semibold text-primary z-20 relative">
                       Explore Solutions <ArrowRight className="w-4 h-4 transition-transform duration-300 transform group-hover:translate-x-1" />
                     </Link>
                   </div>

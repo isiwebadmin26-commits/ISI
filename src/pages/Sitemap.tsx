@@ -25,10 +25,10 @@ const Sitemap = () => {
                     type: "Company Info"
                 },
                 {
-                    name: "Contact Us",
+                    name: "Contact Us & Pan-India Map",
                     href: "/contact",
-                    description: "Connect with our team for consultations, inquiries, and partnership opportunities",
-                    type: "Contact"
+                    description: "Connect with our team, filter regional offices, and explore the interactive Pan-India presence map",
+                    type: "Contact & Map"
                 },
                 {
                     name: "Blog & Healthcare Insights",
@@ -88,8 +88,63 @@ const Sitemap = () => {
             ]
         },
         {
-            title: "Specialized Solutions",
-            description: "Advanced security systems for critical operations",
+            title: "Service Landing Pages",
+            description: "Dedicated quick-enquiry landing pages for ISI Security's core enterprise services",
+            icon: Shield,
+            links: [
+                {
+                    name: "Facility Management",
+                    href: "/facility-management",
+                    description: "Integrated Hard & Soft Facility Management, MEP engineering, and mechanized housekeeping across India",
+                    type: "Phase 1 LP"
+                },
+                {
+                    name: "CCTV & Digital Security Video Analytics",
+                    href: "/cctv-video-analytics",
+                    description: "AI video analytics, ANPR, perimeter intrusion detection, PPE monitoring, and 24/7 C4i remote SOC",
+                    type: "Phase 1 LP"
+                },
+                {
+                    name: "Corporate & Industrial Security Services",
+                    href: "/corporate-industrial-security",
+                    description: "Enterprise corporate campus protection, industrial plant security, and material gate control",
+                    type: "Phase 1 LP"
+                },
+                {
+                    name: "Electronic Security & Access Control Systems",
+                    href: "/electronic-security-access-control",
+                    description: "Biometric & facial access control, turnstiles, boom barriers, perimeter intrusion, and pan-India AMC",
+                    type: "Phase 2 LP"
+                },
+                {
+                    name: "Fire Safety & Emergency Response Services",
+                    href: "/fire-safety-emergency-response",
+                    description: "NBC 2016 fire safety audits, 24/7 on-site fire marshals, suppression AMC, and evacuation drills",
+                    type: "Phase 2 LP"
+                },
+                {
+                    name: "Manpower, Guarding & Security Personnel",
+                    href: "/manpower-guarding-security",
+                    description: "PSARA-licensed, police-verified unarmed guards, armed guards, lady security officers, and supervisors",
+                    type: "Phase 2 LP"
+                },
+                {
+                    name: "Background Verification & Investigation Services",
+                    href: "/background-verification-investigation",
+                    description: "DPDP-compliant employee BGV, physical address checks, criminal court screening, and corporate investigations",
+                    type: "Phase 3 LP"
+                },
+                {
+                    name: "Security Training & Skill Development Academy",
+                    href: "/security-training-academy",
+                    description: "Certified PSARA guarding, C4i SOC operations, fire safety ERT, facility MEP, and security tech courses",
+                    type: "Phase 3 LP"
+                },
+            ]
+        },
+        {
+            title: "Specialized Solutions & Hubs",
+            description: "Advanced security systems and sector hubs for critical operations",
             icon: Shield,
             links: [
                 {
@@ -99,16 +154,119 @@ const Sitemap = () => {
                     type: "Vertical Solution"
                 },
                 {
+                    name: "Campus Safety Solutions",
+                    href: "/campussafety",
+                    description: "Higher education and university campus protection, access control, and emergency readiness",
+                    type: "Vertical Solution"
+                },
+                {
                     name: "Cash Logistics",
                     href: "/cashlogistics",
                     description: "Secure cash-in-transit and value logistics with real-time tracking and armed protection",
                     type: "Vertical Solution"
                 },
                 {
-                    name: "Command Center",
+                    name: "Secure Value Logistics",
+                    href: "/securevaluelogistics",
+                    description: "High-value bullion, jewelry, and armored transit operations across India",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Command Center (C4i)",
                     href: "/commandcenter",
                     description: "24/7 centralized security operations with advanced monitoring and rapid response",
                     type: "Vertical Solution"
+                },
+                {
+                    name: "Smart City Platform",
+                    href: "/smartcity",
+                    description: "Urban public safety surveillance, traffic analytics, and municipal crisis coordination",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Mass Transportation",
+                    href: "/masstransportation",
+                    description: "Metro, rail, and transit terminal passenger screening and crowd management",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Travel & Tourism",
+                    href: "/traveltourism",
+                    description: "Heritage site, resort, and hospitality security intelligence",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "GCC & IT Parks",
+                    href: "/gccitparks",
+                    description: "Enterprise tech campus access control, executive safety, and 24/7 SOC oversight",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Event Management Security",
+                    href: "/eventmanagement",
+                    description: "Large-scale venue crowd analytics, VIP escorts, and rapid emergency response",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Modern Living & Business",
+                    href: "/modernliving",
+                    description: "Discreet AI surveillance and lifestyle monitoring for luxury residences and offices",
+                    type: "Vertical Solution"
+                },
+                {
+                    name: "Integrated Facility Management LP",
+                    href: "/lp/facility-management",
+                    description: "Integrated facility management and security services enterprise inquiry portal",
+                    type: "Vertical Solution"
+                },
+            ]
+        },
+        {
+            title: "Consultation, Booking & Direct Connect",
+            description: "Direct scheduling, AI security consultant, and enterprise inquiry portals",
+            icon: Mail,
+            links: [
+                {
+                    name: "Arya AI Security Consultant",
+                    href: "/chat",
+                    description: "24/7 interactive security operations consultant for instant guidance and scoping",
+                    type: "AI Portal"
+                },
+                {
+                    name: "Enterprise Strategy Booking",
+                    href: "/booking",
+                    description: "Schedule 1-on-1 vulnerability audits, C4i demos, and IFM consultations",
+                    type: "Booking"
+                },
+                {
+                    name: "Academy Counseling Calendar",
+                    href: "/calendar",
+                    description: "Book 1-on-1 academic and career counseling sessions with ISI Academy",
+                    type: "Booking"
+                },
+                {
+                    name: "Quick Session Request",
+                    href: "/session-request",
+                    description: "Priority 2-hour callback request for urgent manned guarding or site deployments",
+                    type: "Fast Track"
+                },
+                {
+                    name: "Enterprise Proposal Form (RFP)",
+                    href: "/forms",
+                    description: "Comprehensive B2B security and facility management proposal submission",
+                    type: "Proposal"
+                },
+                {
+                    name: "WhatsApp 24/7 Operations Desk",
+                    href: "/whatsapp",
+                    description: "Direct click-to-chat and QR connect with ISI's rapid response operations team",
+                    type: "Direct Connect"
+                },
+                {
+                    name: "LinkedIn Executive Brief",
+                    href: "/linkedin",
+                    description: "Executive security brief and PSARA compliance portal for corporate leaders",
+                    type: "Executive"
                 },
             ]
         },
@@ -149,7 +307,7 @@ const Sitemap = () => {
                 },
                 {
                     name: "Healthcare Security",
-                    href: "/verticals/healthcare",
+                    href: "/verticals#healthcare",
                     description: "Medical facility protection ensuring patient safety and asset security",
                     type: "Industry"
                 },
@@ -179,10 +337,10 @@ const Sitemap = () => {
                     type: "Network"
                 },
                 {
-                    name: "Careers",
+                    name: "Careers & Pan-India Job Map",
                     href: "/career",
-                    description: "Join our growing team and build a rewarding career in security services",
-                    type: "Opportunities"
+                    description: "Join our growing team, filter open roles, and explore offices on the Pan-India map",
+                    type: "Opportunities & Map"
                 },
             ]
         },
@@ -305,6 +463,8 @@ const Sitemap = () => {
         },
     ];
 
+    const totalListedPages = sitemapSections.reduce((sum, sec) => sum + sec.links.length, 0);
+
     return (
         <Layout>
             <SEO title="Site Map | Complete Website Navigation | ISI Security" description="Explore ISI Security's complete website structure and quickly find all enterprise security, facility management, and skill development pages." canonicalPath="/sitemap" />
@@ -335,11 +495,11 @@ const Sitemap = () => {
                             {/* Quick Stats */}
                             <div className="grid grid-cols-3 gap-4 max-w-xl mx-auto">
                                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
-                                    <div className="text-3xl font-bold text-white mb-1">35</div>
+                                    <div className="text-3xl font-bold text-white mb-1">{totalListedPages}</div>
                                     <div className="text-xs text-white/80 font-medium">Total Pages</div>
                                 </div>
                                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
-                                    <div className="text-3xl font-bold text-white mb-1">7</div>
+                                    <div className="text-3xl font-bold text-white mb-1">15</div>
                                     <div className="text-xs text-white/80 font-medium">Verticals</div>
                                 </div>
                                 <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">

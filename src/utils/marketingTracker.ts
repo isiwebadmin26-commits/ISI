@@ -13,13 +13,16 @@ import { getUtmParams, UtmParams } from './utm';
 
 export type MarketingEventType =
   | 'page_view'
+  | 'form_start'
   | 'form_submit'
   | 'booking_created'
   | 'chat_started'
   | 'chat_completed'
   | 'whatsapp_click'
+  | 'phone_click'
   | 'cta_click'
-  | 'lead_generated';
+  | 'lead_generated'
+  | 'generate_lead';
 
 export interface TrackingPayload {
   eventName: MarketingEventType;
@@ -90,6 +93,13 @@ class MarketingTracker {
     try {
       if (typeof window.gtag === 'function') {
         window.gtag('event', eventName, enrichedData);
+        if (eventName === 'lead_generated') {
+          window.gtag('event', 'generate_lead', {
+            currency: payload.currency || 'INR',
+            value: payload.value || 1,
+            ...enrichedData,
+          });
+        }
       }
     } catch (e) {
       console.debug('[GA4] Event dispatch note:', e);
@@ -150,6 +160,15 @@ class MarketingTracker {
         }
         if (utm.utmCampaign) {
           window.clarity('set', 'utm_campaign', utm.utmCampaign);
+        }
+        if (payload.metadata?.service_category) {
+          window.clarity('set', 'service_category', String(payload.metadata.service_category));
+        }
+        if (payload.metadata?.landing_page_name) {
+          window.clarity('set', 'landing_page_name', String(payload.metadata.landing_page_name));
+        }
+        if (payload.leadId) {
+          window.clarity('set', 'lead_id', payload.leadId);
         }
       }
     } catch (e) {

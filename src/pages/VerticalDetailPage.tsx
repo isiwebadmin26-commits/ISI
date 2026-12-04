@@ -22,10 +22,21 @@ export const VerticalDetailPage = () => {
     // Find the vertical data
     const vertical = verticalsDetailData.find(v => v.id === verticalId);
 
-    // If vertical not found, redirect to verticals page anchor
+    // Dedicated standalone pages for verticals without inline detail entries
+    const dedicatedVerticalRoutes: Record<string, string> = {
+        'gcc-it-parks': '/gccitparks',
+        'smart-cities': '/smartcity',
+        'mass-transportation': '/masstransportation',
+        'travel-tourism': '/traveltourism',
+        'cash-logistics': '/cashlogistics',
+        'event-management': '/eventmanagement',
+    };
+
+    // If vertical not found, redirect to its dedicated page or verticals page anchor
     useEffect(() => {
         if (!vertical) {
-            navigate(verticalId ? `/verticals#${verticalId}` : '/verticals', { replace: true });
+            const dedicated = verticalId ? dedicatedVerticalRoutes[verticalId] : undefined;
+            navigate(dedicated || (verticalId ? `/verticals#${verticalId}` : '/verticals'), { replace: true });
         }
     }, [vertical, verticalId, navigate]);
 

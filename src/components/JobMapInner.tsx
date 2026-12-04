@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { Phone, Mail } from "lucide-react";
-// Leaflet CSS is loaded in index.html via CDN to avoid bundler issues
 
 // Fix for default Leaflet markers in React
 import icon from "../assets/marker-icon.webp";
@@ -81,7 +81,7 @@ const JobMapInner = ({ activeCity, locations }: JobMapProps) => {
             >
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.webp"
+                    url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
                 />
 
                 {(locations || []).map((loc) => {

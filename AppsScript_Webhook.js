@@ -155,6 +155,13 @@ var TAB_CONFIGS = {
     "UTM Source","UTM Medium","UTM Campaign","UTM Term","UTM Content",
     "Jira Issue Key","Jira Status","Timestamp","IP Location","IP Address"
   ],
+  "Landing_Page_Leads": [
+    "Lead ID","Enquiry Date & Time","Full Name","Business Email ID","Mobile Number",
+    "Company / Organisation","Designation","Location / City","Service Category",
+    "Service Required","Requirement Description","Landing Page Name","Landing Page URL",
+    "Lead Source","UTM Source","UTM Medium","UTM Campaign","UTM Term","UTM Content",
+    "UTM Details","Lead Status","Jira Issue Key","Jira Status","WhatsApp Quick Link","IP Address"
+  ],
   "Contact_Form": [
     "Lead Number","Name","Email","Phone","Requirement","Company","Designation",
     "Message","Source","UTM Source","UTM Medium","UTM Campaign","UTM Term","UTM Content",
@@ -324,6 +331,12 @@ var TAB_CONFIGS = {
 
 // Common variations and aliases for Google Sheet tab names (mapped to canonical database names)
 var SHEET_NAME_ALIASES = {
+  // Service Landing Pages Central Lead Tab
+  "landingpageleads": "Landing_Page_Leads",
+  "landing_page_leads": "Landing_Page_Leads",
+  "servicelandingleads": "Landing_Page_Leads",
+  "service_landing_leads": "Landing_Page_Leads",
+
   // Contact Form
   "contactform": "Contact_Form",
   "contact_form": "Contact_Form",
@@ -531,6 +544,8 @@ function doPost(e) {
     // =====================================================================================
     var normSheet = sheetName.toLowerCase().replace(/[\s\-_]/g, '');
     var isSalesLeadTab = normSheet === 'leads' ||
+                         normSheet === 'landingpageleads' ||
+                         normSheet === 'servicelandingleads' ||
                          normSheet === 'globalleadform' ||
                          normSheet === 'salesinquiries' ||
                          normSheet === 'salesinquiry' ||
@@ -564,6 +579,7 @@ function doPost(e) {
     // STEP 1: DISPATCH EMAILS & RESUME ATTACHMENTS (WITH DEDUPLICATION PROTECTION)
     // =====================================================================================
     var LEAD_FORMS = [
+      "Landing_Page_Leads", "Service_Landing_Leads",
       "Contact_Form", "Partner_Applications", "Career_Applications", 
       "Ebook_Downloads", "Consultation_Requests", "Sales_Inquiries", 
       "Academy_Inquiries", "Chatbot_Leads", "Tender_RFQ", "Google_Ad_Leads",
@@ -599,9 +615,10 @@ function doPost(e) {
       console.warn("⚠️ Deduplication cache check warning:", dedupErr.toString());
     }
 
+    var skipEmailFlag = data.skipEmail === true || data.skipEmail === "true";
     var emailSent = false;
     var emailResult = { sent: false, delivered: 0, failed: 0, driveLink: "", driveFileId: "", message: "" };
-    if (!isDuplicateLead && (LEAD_FORMS.indexOf(sheetName) !== -1 || isCareerApp || isAdLead)) {
+    if (!skipEmailFlag && !isDuplicateLead && (LEAD_FORMS.indexOf(sheetName) !== -1 || isCareerApp || isAdLead)) {
       try {
         var defaultSheetUrl = isAdLead 
           ? "https://docs.google.com/spreadsheets/d/" + CONFIG.AD_CAMPAIGN_SPREADSHEET_ID
@@ -1320,6 +1337,23 @@ function getLeadCategoryMeta(sheetName, data) {
         recipients: EMAIL_CONFIG.careerEmails
       };
 
+    case "Landing_Page_Leads":
+    case "Service_Landing_Leads":
+      var lpService = data.serviceCategory || data["Service Category"] || data.landingPageName || "Service Landing Page";
+      return {
+        categoryName: lpService + " (Landing Page Lead)",
+        badgeText: lpService.toUpperCase(),
+        badgeBg: "#1855c2",
+        badgeColor: "#ffffff",
+        leadName: name || "Enterprise Prospect",
+        leadCompany: company || "Corporate Enquiry",
+        leadPhone: phone,
+        internalSubject: "[ISI " + lpService + "] New Lead: " + (name ? name + (company ? " (" + company + ")" : "") : "New Enquiry"),
+        userSubject: "Enquiry Received: " + lpService + " - ISI Security",
+        userMessage: "Thank you for enquiring about " + lpService + " with ISI Security. A dedicated specialist has been assigned and will connect with you shortly.",
+        recipients: EMAIL_CONFIG.salesEmails
+      };
+
     case "Sales_Inquiries":
     case "SalesInquiries":
       return {
@@ -1550,9 +1584,20 @@ function buildInternalLeadHtml(meta, data, spreadsheetUrl) {
   var actionButtons = '<div style="margin-top:25px;display:flex;gap:10px;flex-wrap:wrap;">';
   if (phone) {
     actionButtons += '<a href="tel:' + phone + '" style="background:#003380;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;font-size:13px;display:inline-block;margin-right:8px;margin-bottom:8px;">Call ' + phone + '</a>';
+    var waDigits = String(phone).replace(/\D/g, '');
+    if (waDigits.length === 10) waDigits = '91' + waDigits;
+    if (waDigits.length >= 10) {
+      var waMsg = encodeURIComponent('Hello ' + name + ', thank you for contacting ISI Security regarding ' + (data.serviceCategory || meta.categoryName) + (data.leadId || data.leadNumber ? ' (Ref: ' + (data.leadId || data.leadNumber) + ')' : '') + '. How can we assist you today?');
+      actionButtons += '<a href="https://wa.me/' + waDigits + '?text=' + waMsg + '" target="_blank" style="background:#25D366;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;font-size:13px;display:inline-block;margin-right:8px;margin-bottom:8px;">WhatsApp Lead</a>';
+    }
   }
   if (email) {
     actionButtons += '<a href="mailto:' + email + '?subject=Re: ' + encodeURIComponent(meta.categoryName + ' - ISI Security') + '" style="background:#059669;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;font-size:13px;display:inline-block;margin-right:8px;margin-bottom:8px;">Reply via Email</a>';
+  }
+  if (data.jiraKey || data["Jira Issue Key"]) {
+    var jKey = data.jiraKey || data["Jira Issue Key"];
+    var jUrl = data.jiraUrl || ('https://isiwebadmin26.atlassian.net/browse/' + jKey);
+    actionButtons += '<a href="' + escapeHtml(jUrl) + '" target="_blank" style="background:#0052CC;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;font-size:13px;display:inline-block;margin-right:8px;margin-bottom:8px;">Open JIRA ' + escapeHtml(jKey) + '</a>';
   }
   if (spreadsheetUrl) {
     actionButtons += '<a href="' + spreadsheetUrl + '" target="_blank" style="background:#334155;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:bold;font-size:13px;display:inline-block;margin-bottom:8px;margin-right:8px;">Open Google Sheet</a>';
@@ -4528,7 +4573,33 @@ function resolveField(header, data) {
     "City":                    data.city          || "",
     "Is Bounce":               (data.isBounce !== undefined) ? String(data.isBounce) : "",
     "Is Converted":            (data.isConverted !== undefined) ? String(data.isConverted) : "",
-    "Lead Number":             data.leadNumber    || data.lead_number  || "",
+    "Lead Number":             data.leadNumber    || data.lead_number  || data.leadId || data["Lead ID"] || "",
+    "Lead ID":                 data.leadId        || data["Lead ID"]   || data.leadNumber || "",
+    "Enquiry Date & Time":     data.enquiryDateTime || data["Enquiry Date & Time"] || normalizeTimestamp(data.timestamp || data.Timestamp),
+    "Business Email ID":       data.email         || data["Business Email ID"] || data.workEmail || "",
+    "Mobile Number":           data.phone         || data["Mobile Number"] || data.phoneNumber || "",
+    "Company / Organisation":  data.company       || data["Company / Organisation"] || data.companyName || "",
+    "Location / City":         data.location      || data["Location / City"] || data.city || "",
+    "Service Category":        data.serviceCategory || data["Service Category"] || data.serviceInterest || "",
+    "Service Required":        data.serviceRequired || data["Service Required"] || data.serviceCategory || "",
+    "Requirement Description": data.requirementDescription || data["Requirement Description"] || data.message || "",
+    "Landing Page Name":       data.landingPageName || data["Landing Page Name"] || "",
+    "Landing Page URL":        data.landingPageUrl || data["Landing Page URL"] || data.pageUrl || "",
+    "UTM Details":             data.utmDetails    || data["UTM Details"] || "",
+    "Lead Status":             data.leadStatus    || data["Lead Status"] || data.status || "New",
+    "Jira Issue Key":          data.jiraKey       || data["Jira Issue Key"] || "",
+    "Jira Status":             data.jiraStatus    || data["Jira Status"] || "",
+    "WhatsApp Status":         data.whatsappStatus || data["WhatsApp Status"] || "Ready",
+    "WhatsApp Quick Link":     (function() {
+      if (data.whatsappUrl || data["WhatsApp Quick Link"]) return data.whatsappUrl || data["WhatsApp Quick Link"];
+      var rawPh = String(data.phone || data.phoneNumber || data["Mobile Number"] || "").replace(/\D/g, "");
+      if (rawPh.length === 10) rawPh = "91" + rawPh;
+      var target = rawPh.length >= 10 ? rawPh : "917708887878";
+      var nm = data.fullName || data.name || "Prospect";
+      var cat = data.serviceCategory || data["Service Category"] || "ISI Security Services";
+      var lid = data.leadId || data["Lead ID"] || data.leadNumber || "";
+      return "https://wa.me/" + target + "?text=" + encodeURIComponent("Hello " + nm + ", thank you for enquiring about " + cat + (lid ? " (Ref: " + lid + ")" : "") + " with ISI Security.");
+    })(),
     "Lead Type":               data.leadType      || data.lead_type    || "",
     "ASN":                     data.asn           || "",
     "Network Organization":    data.org           || data.organization || "",
@@ -5843,6 +5914,7 @@ function INITIALIZE_ALL_SHEET_TABS_AND_HEADERS() {
   }
 
   var tabsToSetup = [
+    { name: "Landing_Page_Leads", headers: TAB_CONFIGS["Landing_Page_Leads"] },
     { name: "LEADS", headers: TAB_CONFIGS["LEADS"] },
     { name: "Global_Lead_Form", headers: TAB_CONFIGS["Global_Lead_Form"] },
     { name: "Academy_Inquiries", headers: TAB_CONFIGS["Academy_Inquiries"] },
@@ -5981,6 +6053,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('🎯 ISI WEBHOOK & CRM')
     .addItem('🚀 Initialize All Sheet Tabs & Headers', 'INITIALIZE_ALL_SHEET_TABS_AND_HEADERS')
+    .addItem('📈 Build 8-Service Landing Pages Dashboard', 'BUILD_SERVICE_LANDING_PAGES_DASHBOARD')
     .addItem('🏷️ Rename All Tabs to Database Format (_)', 'RENAME_ALL_EXISTING_SHEET_TABS_TO_DATABASE_FORMAT')
     .addSeparator()
     .addItem('⏰ Setup Automated Reports & Triggers (Zero Duplicates)', 'setupAllTriggers')
@@ -6246,4 +6319,148 @@ function SEND_ALL_TEST_EMAILS_TO_POOJA() {
   console.log(summary);
   try { SpreadsheetApp.getUi().alert("Test Emails Sent!\n\n" + results.join("\n")); } catch(e) {}
   return summary;
+}
+
+
+// =========================================================================================
+// 15. SERVICE LANDING PAGES (8 DEDICATED PAGES) DASHBOARD & TEST HELPERS
+// =========================================================================================
+
+var LP_SERVICE_CATEGORIES = [
+  "Facility Management",
+  "CCTV & Digital Security Video Analytics",
+  "Corporate & Industrial Security Services",
+  "Electronic Security & Access Control Systems",
+  "Fire Safety & Emergency Response Services",
+  "Manpower, Guarding & Security Personnel",
+  "Background Verification & Investigation Services",
+  "Security Training & Skill Development Academy"
+];
+
+/**
+ * Builds an in-sheet Analytics Dashboard breaking down all 8 Service Landing Pages
+ * from the central "Landing_Page_Leads" tab (with Lead Status dropdown & Bar Chart).
+ */
+function BUILD_SERVICE_LANDING_PAGES_DASHBOARD() {
+  var ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (!ss) ss = SpreadsheetApp.openById(CONFIG.MAIN_SPREADSHEET_ID);
+
+  // Ensure central Landing_Page_Leads tab exists with formatted headers & status validation
+  var leadSheet = ss.getSheetByName("Landing_Page_Leads");
+  if (!leadSheet) {
+    leadSheet = ss.insertSheet("Landing_Page_Leads");
+  }
+  if (leadSheet.getLastRow() === 0) {
+    var lpHeaders = TAB_CONFIGS["Landing_Page_Leads"];
+    leadSheet.getRange(1, 1, 1, lpHeaders.length)
+      .setValues([lpHeaders])
+      .setFontWeight("bold")
+      .setBackground("#1855c2")
+      .setFontColor("#ffffff")
+      .setHorizontalAlignment("center");
+    leadSheet.setFrozenRows(1);
+    var statusRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(["New", "Contacted", "Qualified", "Site Visit", "Proposal Sent", "Won", "Lost"], true)
+      .setAllowInvalid(true)
+      .build();
+    leadSheet.getRange(2, 21, 500, 1).setDataValidation(statusRule);
+  }
+
+  var dashName = "LP_Service_Dashboard";
+  var dash = ss.getSheetByName(dashName);
+  if (dash) {
+    dash.clearContents();
+    dash.clearFormats();
+    dash.getCharts().forEach(function (ch) { dash.removeChart(ch); });
+  } else {
+    dash = ss.insertSheet(dashName);
+  }
+
+  dash.setColumnWidth(1, 310);
+  dash.setColumnWidth(2, 120);
+  dash.setColumnWidth(3, 120);
+  dash.setColumnWidth(4, 30);
+  dash.setColumnWidth(5, 220);
+  dash.setColumnWidth(6, 120);
+
+  dash.getRange("A1:F1").merge()
+    .setValue("ISI Security - 8 Service Landing Pages Lead Dashboard")
+    .setBackground("#0d2754").setFontColor("#ffffff").setFontWeight("bold").setFontSize(14)
+    .setHorizontalAlignment("center");
+  dash.setRowHeight(1, 42);
+
+  dash.getRange("A3").setValue("Total Landing Page Leads").setFontWeight("bold").setBackground("#eff6ff");
+  dash.getRange("B3").setFormula('=MAX(COUNTA(Landing_Page_Leads!A:A)-1, 0)').setFontWeight("bold").setFontSize(13).setFontColor("#1855c2");
+
+  dash.getRange("E3").setValue("New Leads Pending").setFontWeight("bold").setBackground("#ecfdf5");
+  dash.getRange("F3").setFormula('=COUNTIF(Landing_Page_Leads!U:U,"New")').setFontWeight("bold").setFontSize(13).setFontColor("#059669");
+
+  dash.getRange("A5:C5").setValues([["Service Category", "Lead Count", "% Share"]])
+    .setBackground("#1855c2").setFontColor("#ffffff").setFontWeight("bold");
+
+  for (var i = 0; i < LP_SERVICE_CATEGORIES.length; i++) {
+    var rowIdx = 6 + i;
+    dash.getRange(rowIdx, 1).setValue(LP_SERVICE_CATEGORIES[i]);
+    dash.getRange(rowIdx, 2).setFormula('=COUNTIF(Landing_Page_Leads!$I:$I, A' + rowIdx + ')');
+    dash.getRange(rowIdx, 3).setFormula('=IFERROR(B' + rowIdx + '/SUM($B$6:$B$13), 0)').setNumberFormat("0.0%");
+  }
+
+  dash.getRange("E5:F5").setValues([["Lead Source", "Leads"]])
+    .setBackground("#0d2754").setFontColor("#ffffff").setFontWeight("bold");
+  dash.getRange("E6").setFormula(
+    '=IFERROR(QUERY(Landing_Page_Leads!N2:N, "SELECT N, COUNT(N) WHERE N IS NOT NULL GROUP BY N ORDER BY COUNT(N) DESC LABEL N \'\', COUNT(N) \'\'", 0), {"No leads yet", 0})'
+  );
+
+  var chart = dash.newChart()
+    .setChartType(Charts.ChartType.BAR)
+    .addRange(dash.getRange("A5:B13"))
+    .setPosition(16, 1, 0, 0)
+    .setNumHeaders(1)
+    .setOption("title", "Enquiries by Service Landing Page")
+    .setOption("colors", ["#1855c2"])
+    .setOption("width", 620)
+    .setOption("height", 300)
+    .build();
+  dash.insertChart(chart);
+
+  dash.setFrozenRows(1);
+  SpreadsheetApp.flush();
+  try {
+    SpreadsheetApp.getUi().alert("LP_Service_Dashboard and Landing_Page_Leads are ready.");
+  } catch (e) {}
+}
+
+/**
+ * Manual Test Helper for verifying Landing_Page_Leads ingestion in Apps Script Editor.
+ */
+function TEST_LANDING_PAGE_LEAD() {
+  var mockEvent = {
+    postData: {
+      contents: JSON.stringify({
+        sheetName: "Landing_Page_Leads",
+        leadId: "ISI-FM-2026-" + Math.floor(100000 + Math.random() * 900000),
+        fullName: "Test Enterprise Lead",
+        email: "ops.lead@enterprise-test.in",
+        phone: "+91 98401 23456",
+        company: "Enterprise Test Pvt Ltd",
+        designation: "VP Operations",
+        location: "Chennai",
+        serviceCategory: "Facility Management",
+        serviceRequired: "Facility Management",
+        requirementDescription: "Test enquiry from Facility Management landing page.",
+        landingPageName: "Facility Management",
+        landingPageUrl: "https://www.isisecurity.in/facility-management?utm_source=google_ads&utm_medium=cpc&utm_campaign=fm_test",
+        leadSource: "Google Ads",
+        utmSource: "google_ads",
+        utmMedium: "cpc",
+        utmCampaign: "fm_test",
+        utmDetails: "utm_source=google_ads | utm_medium=cpc | utm_campaign=fm_test",
+        leadStatus: "New",
+        skipEmail: true
+      })
+    }
+  };
+  var res = doPost(mockEvent);
+  console.log("TEST_LANDING_PAGE_LEAD Result: " + res.getContent());
 }

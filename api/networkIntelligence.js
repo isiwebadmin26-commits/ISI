@@ -114,7 +114,7 @@ export function checkRateLimit(ip, userAgent = '') {
         VALUES (?, 'RATE_LIMIT_EXCEEDED', 'WARNING', ?, ?, 0)
       `).run(
         ip,
-        `Rate limit exceeded: ${count} requests in 60s. UA: ${userAgent.substring(0, 100)}`,
+        `Rate limit exceeded: ${count} requests in 60s. UA: ${String(userAgent || '').substring(0, 100)}`,
         new Date().toISOString()
       );
     } catch { /* ignore */ }
