@@ -181,6 +181,7 @@ export const SalesInquiryPage = () => {
         description="Comprehensive facility management, manned guarding, surveillance, and automated operations for enterprises across India."
         canonical="/lp/facility-management"
       />
+      <h1 className="sr-only">Integrated Facility Management &amp; Security Solutions</h1>
       {/* Hero Section */}
       <div className="w-full relative pt-0 bg-white overflow-hidden">
         <div className="relative w-full">

@@ -20,7 +20,7 @@ export const PartnersPage = () => {
                 keywords="ISI Security Partners, Security Tender RFQ India, Enterprise Security Alliances"
                 canonicalPath="/partners"
             />
-            <Partners />
+            <Partners headingAs="h1" />
             <TenderRFQ />
         </Layout>
     );

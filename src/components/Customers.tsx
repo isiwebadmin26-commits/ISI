@@ -113,7 +113,8 @@ const smallSectionsRow5 = [
   },
 ];
 
-export const Customers = () => {
+export const Customers = ({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }) => {
+  const HeadingTag = headingAs;
   return (
     <section id="customers" className="py-24 relative overflow-hidden scroll-mt-10">
       {/* Background */}
@@ -126,9 +127,9 @@ export const Customers = () => {
           <span className="inline-block px-4 py-1.5 text-xs font-semibold text-primary uppercase tracking-wider bg-primary/10 rounded-full mb-4">
             Our Customers
           </span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+          <HeadingTag className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
             Trusted by Leading Businesses Across India
-          </h2>
+          </HeadingTag>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
             Building long-term security partnerships with enterprises across industries.
           </p>

@@ -19,7 +19,7 @@ export const CustomersPage = () => {
                 keywords="ISI Security Clients, Enterprise Security Case Studies, Corporate Security Testimonials India"
                 canonicalPath="/customers"
             />
-            <Customers />
+            <Customers headingAs="h1" />
         </Layout>
     );
 };

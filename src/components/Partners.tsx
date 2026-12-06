@@ -47,7 +47,8 @@ const benefits = [
   "Joint solution development",
 ];
 
-export const Partners = () => {
+export const Partners = ({ headingAs = "h2" }: { headingAs?: "h1" | "h2" }) => {
+  const HeadingTag = headingAs;
   const { trackFormSubmission } = useAnalytics();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -199,9 +200,9 @@ export const Partners = () => {
             <span className="inline-block px-4 py-1.5 text-xs font-semibold text-primary uppercase tracking-wider bg-primary/10 rounded-full mb-4">
               Partners
             </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
+            <HeadingTag className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-6">
               Building a Secure Ecosystem Together
-            </h2>
+            </HeadingTag>
             <p className="text-muted-foreground text-lg mb-10 leading-relaxed">
               Our partner network spans technology providers, government bodies, and industry leaders,
               enabling us to deliver comprehensive security solutions.
